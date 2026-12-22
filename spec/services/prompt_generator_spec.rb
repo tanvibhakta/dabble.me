@@ -57,6 +57,12 @@ RSpec.describe PromptGenerator do
     expect(sent).not_to include("A secret entry")
   end
 
+  it "labels each example prompt with its kind" do
+    examples = described_class.new(today: today).examples
+
+    expect(examples).to all(match(/\A\(\S+\) \S/)) if described_class::CONTENT_DIR.join("examples.yml").exist?
+  end
+
   it "returns nil when the model answers with nothing" do
     stub_openai("  \n ")
 

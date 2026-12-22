@@ -56,11 +56,17 @@ class PromptGenerator
     file.exist? ? file.read : FALLBACK_INSTRUCTIONS
   end
 
+  # Example prompts as "(kind) prompt" lines; instructions.md expects each labelled with its kind.
   def examples
     file = CONTENT_DIR.join("examples.yml")
     return [] unless file.exist?
 
-    Array(YAML.safe_load_file(file)).filter_map { |item| item.is_a?(Hash) ? item["prompt"].presence : item.presence }
+    Array(YAML.safe_load_file(file)).filter_map do |item|
+      next item.to_s.presence unless item.is_a?(Hash)
+      next if item["prompt"].blank?
+
+      item["kind"].present? ? "(#{item['kind']}) #{item['prompt']}" : item["prompt"]
+    end
   end
 
   def recent_prompts
