@@ -92,3 +92,7 @@ yarn.lock
 .pnp.cjs
 .pnp.loader.mjs
 .yarn/
+
+# Home server (HOMESERVER.md): secrets and local state
+.env.homeserver
+.homeserver/

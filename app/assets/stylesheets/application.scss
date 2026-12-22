@@ -138,6 +138,20 @@ hr {
   }
 }
 
+.s-generate-prompt {
+  font-style: normal;
+  margin-top: 6px;
+
+  .btn-link {
+    color: #888888;
+  }
+
+  .s-generate-prompt__status {
+    display: block;
+    font-size: 13px;
+  }
+}
+
 .muted {
   color: $mid-gray;
   a {
