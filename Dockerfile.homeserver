@@ -1,0 +1,10 @@
+# Image for the web and worker containers in compose.homeserver.yml (see HOMESERVER.md).
+FROM ruby:4.0.10-slim-trixie
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      build-essential git pkg-config curl \
+      libpq-dev postgresql-client libyaml-dev libicu-dev libffi-dev zlib1g-dev libssl-dev nodejs \
+      libvips42t64 libheif1 libheif-plugin-libde265 libmagic1t64 libjemalloc2 \
+ && rm -rf /var/lib/apt/lists/*
+ENV BUNDLE_PATH=/bundle LD_PRELOAD=libjemalloc.so.2
+WORKDIR /app

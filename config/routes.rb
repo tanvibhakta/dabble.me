@@ -219,6 +219,7 @@ Rails.application.routes.draw do
   get 'entries/random',                 to: 'entries#random', as: 'random_entry'
   get 'entries/:year/:month/:day',      to: 'entries#show',  as: 'day_entry'
   post 'entries/:id/reflection',        to: 'entries#reflection', as: 'entry_reflection'
+  post 'entries/prompt',                to: 'entries#generate_prompt', as: 'generate_prompt'
   match 'entries/:id/image_error'   => 'entries#dismiss_image_error', as: 'dismiss_entry_image_error', via: [:delete]
   resources :entries, except: [:show]
   get 'entries/(:group)(/:subgroup)',   to: 'entries#index',  as: 'group_entries'

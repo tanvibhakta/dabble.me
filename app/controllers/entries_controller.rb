@@ -334,6 +334,24 @@ class EntriesController < ApplicationController
     render json: { error: "The AI service didn't respond. Try again in a minute." }, status: :bad_gateway
   end
 
+  # "Generate a prompt" on the Write page: one new prompt from PromptGenerator.
+  # Sends no journal text. Returns the saved Inspiration so the entry links to it.
+  def generate_prompt
+    return render(json: { error: "Writing on the web is part of PRO." }, status: :forbidden) unless current_user.is_pro?
+    return render(json: { error: "Generated prompts aren't set up yet. Add OPENAI_API_KEY to turn them on." }, status: :service_unavailable) unless PromptGenerator.configured?
+
+    today = Time.now.in_time_zone(current_user.send_timezone).to_date
+    inspiration = PromptGenerator.new(today: today).call
+    if inspiration
+      render json: { id: inspiration.id, prompt: inspiration.body }
+    else
+      render json: { error: "The AI didn't come up with a prompt. Try again." }, status: :bad_gateway
+    end
+  rescue RubyLLM::Error, Faraday::Error => e
+    Sentry.capture_exception(e, level: :info)
+    render json: { error: "The AI service didn't respond. Try again in a minute." }, status: :bad_gateway
+  end
+
   # Clear the image_error banner that ImageCollageJob / ProcessEntryImageJob
   # writes to `entries.image_error` when async image processing fails. Called
   # via the × on the alert in `_entry.html.erb`.

@@ -1,0 +1,36 @@
+# Dabble Me on the home server (see HOMESERVER.md). Secrets live in .env.homeserver, which git ignores.
+# Start:  docker compose -f compose.homeserver.yml up -d
+# Remove: docker compose -f compose.homeserver.yml down -v   (deletes the journal data too)
+name: dabble
+x-app: &app
+  build: { context: ., dockerfile: Dockerfile.homeserver }
+  image: dabble-homeserver
+  env_file: .env.homeserver
+  volumes: [".:/app", "bundle:/bundle"]
+  depends_on: [db, redis, s3]
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:18-trixie
+    environment: { POSTGRES_USER: dabble, POSTGRES_PASSWORD: dabble, POSTGRES_DB: dabbleme_development }
+    volumes: ["pgdata:/var/lib/postgresql"]
+    restart: unless-stopped
+  redis:
+    image: redis:8-alpine
+    volumes: ["redisdata:/data"]
+    restart: unless-stopped
+  s3:
+    # S3-compatible stand-in for photo storage. Browsers load photos through `tailscale serve` at /dabble.
+    image: chrislusf/seaweedfs:4.58
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["s3data:/data", "./.homeserver/s3.json:/etc/seaweedfs/s3.json:ro"]
+    restart: unless-stopped
+  web:
+    <<: *app
+    command: bash -c "mkdir -p tmp/pids && rm -f tmp/pids/server.pid && bundle exec puma -C config/puma.rb"
+    ports: ["127.0.0.1:3000:3000"]
+  worker:
+    <<: *app
+    command: bundle exec sidekiq -c 3
+volumes: { pgdata: {}, redisdata: {}, s3data: {}, bundle: {} }

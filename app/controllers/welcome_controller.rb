@@ -3,6 +3,11 @@ class WelcomeController < ApplicationController
   before_action :refuse_when_closing, only: [:subscribe]
 
   def index
+    # WRITE_AS_HOME (a personal instance): the Write page is home, and there is no marketing page.
+    if ENV["WRITE_AS_HOME"].present? && params[:s] != "0"
+      return redirect_to(user_signed_in? ? new_entry_path : new_user_session_path)
+    end
+
     redirect_to today_path if user_signed_in? && params[:s] != "0"
 
     @stats = Rails.cache.fetch("welcome_stats", expires_in: 1.day) do

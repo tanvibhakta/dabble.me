@@ -20,17 +20,22 @@
       <%= form_for :entry, url: entries_path, html: { toolname: "write_journal_entry", tooldescription: "Draft a new private journal entry on the signed-in user's Dabble Me write page. Fill the date and body, then leave the form for the user to review and submit." } do |f| %>
         <div class="s-entry-date s-new-entry">
           <div class="center s-inspiration">
+            <span class="j-prompt-text"><% if @entry&.inspiration.present? %><%= @entry&.inspiration.body.html_safe %><% elsif (random_inspiration = Inspiration.random).present? %><%= random_inspiration.body.html_safe %><% end %></span>
             <% if @entry&.inspiration.present? %>
-              <%= @entry&.inspiration.body.html_safe %>
               <% if @entry&.inspiration.category != "Tip" %>
                 <%= f.hidden_field :inspiration_id, :value => @entry&.inspiration.id %>
               <% end %>
-            <% elsif (random_inspiration = Inspiration.random).present? %>
-              <%= random_inspiration.body.html_safe %>
+            <% elsif random_inspiration.present? %>
               <% if random_inspiration.category != "Tip" %>
                 <%= f.hidden_field :inspiration_id, :value => random_inspiration.id %>
               <% end %>
             <% end %>
+            <div class="s-generate-prompt">
+              <button type="button" class="btn btn-link btn-sm j-generate-prompt" data-url="<%= generate_prompt_path %>">
+                <span class="slab-icon slab-icon--sparkles" aria-hidden="true"></span> Generate a prompt
+              </button>
+              <span class="s-generate-prompt__status j-generate-prompt-status" aria-live="polite"></span>
+            </div>
           </div>
           <h3 style="color: #333333;">
             <span>NEW ENTRY</span>
