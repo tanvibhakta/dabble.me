@@ -16,7 +16,7 @@ if ENV["AWS_ENDPOINT"].present?
   Fog::AWS::Storage::Real.prepend(HomeserverS3Endpoint)
 
   CarrierWave.configure do |config|
-    config.asset_host = "#{ENV.fetch('AWS_PUBLIC_ENDPOINT', ENV['AWS_ENDPOINT'])}/#{ENV['AWS_BUCKET']}"
+    config.asset_host = "#{ENV.fetch('AWS_PUBLIC_ENDPOINT', ENV['AWS_ENDPOINT'])}/#{ENV.fetch('AWS_BUCKET', nil)}"
   end
 end
 

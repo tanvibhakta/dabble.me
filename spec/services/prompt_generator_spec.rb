@@ -3,10 +3,10 @@
 require "rails_helper"
 
 RSpec.describe PromptGenerator do
-  OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
+  let(:openai_responses_url) { "https://api.openai.com/v1/responses" }
 
   def stub_openai(text, status: 200)
-    stub_request(:post, OPENAI_RESPONSES_URL).to_return(
+    stub_request(:post, openai_responses_url).to_return(
       status: status,
       headers: { "Content-Type" => "application/json" },
       body: {
@@ -20,7 +20,7 @@ RSpec.describe PromptGenerator do
 
   def sent_body
     body = nil
-    expect(WebMock).to(have_requested(:post, OPENAI_RESPONSES_URL).with { |req| body = JSON.parse(req.body) })
+    expect(WebMock).to(have_requested(:post, openai_responses_url).with { |req| body = JSON.parse(req.body) })
     body
   end
 
