@@ -30,12 +30,14 @@
                 <%= f.hidden_field :inspiration_id, :value => random_inspiration.id %>
               <% end %>
             <% end %>
+            <% if PromptGenerator.configured? %>
             <div class="s-generate-prompt">
               <button type="button" class="btn btn-link btn-sm j-generate-prompt" data-url="<%= generate_prompt_path %>">
                 <span class="slab-icon slab-icon--sparkles" aria-hidden="true"></span> Generate a prompt
               </button>
               <span class="s-generate-prompt__status j-generate-prompt-status" aria-live="polite"></span>
             </div>
+            <% end %>
           </div>
           <h3 style="color: #333333;">
             <span>NEW ENTRY</span>

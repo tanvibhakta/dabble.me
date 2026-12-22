@@ -32,12 +32,22 @@ RSpec.describe "Generate a prompt on the Write page", type: :request do
     expect(response.parsed_body).to eq("id" => inspiration.id, "prompt" => "What surprised you today?")
   end
 
-  it "shows the button on the Write page" do
+  it "shows the button on the Write page once an OpenAI key is set" do
+    allow(PromptGenerator).to receive(:configured?).and_return(true)
     sign_in user
 
     get new_entry_path
 
     expect(response.body).to include("Generate a prompt", generate_prompt_path)
+  end
+
+  it "hides the button without an OpenAI key" do
+    allow(PromptGenerator).to receive(:configured?).and_return(false)
+    sign_in user
+
+    get new_entry_path
+
+    expect(response.body).not_to include("Generate a prompt")
   end
 end
 
